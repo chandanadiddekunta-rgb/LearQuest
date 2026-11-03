@@ -1,0 +1,2 @@
+import { describe,expect,it } from 'vitest'; import { loginSchema,registerSchema } from '../src/modules/auth/auth.schema.js';
+describe('authentication validation',()=>{it('normalizes email on registration',()=>expect(registerSchema.parse({email:'STUDENT@EXAMPLE.COM',password:'password123'}).email).toBe('student@example.com'));it('rejects a weak password',()=>expect(()=>loginSchema.parse({email:'student@example.com',password:'short'})).toThrow());});

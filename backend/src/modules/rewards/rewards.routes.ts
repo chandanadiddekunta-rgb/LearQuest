@@ -1,0 +1,2 @@
+import type { FastifyInstance } from 'fastify';
+export async function rewardsRoutes(app: FastifyInstance) { app.get('/rewards',{onRequest:[app.authenticate]},async(req)=>{const [transactions,badges]=await Promise.all([app.prisma.xPTransaction.findMany({where:{userId:req.user.sub},orderBy:{createdAt:'desc'},take:100}),app.prisma.userBadge.findMany({where:{userId:req.user.sub},include:{badge:true},orderBy:{earnedAt:'desc'}})]);return {xp:transactions.reduce((sum,item)=>sum+item.amount,0),transactions,badges};}); }

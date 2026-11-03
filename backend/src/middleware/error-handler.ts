@@ -1,0 +1,4 @@
+import type { FastifyError, FastifyInstance } from 'fastify';
+import { ZodError } from 'zod';
+import { AppError } from '../utils/errors.js';
+export function registerErrorHandler(app: FastifyInstance) { app.setErrorHandler((error: FastifyError | ZodError | AppError, request, reply) => { const known = error instanceof AppError ? error : null; const zod = error instanceof ZodError; const status = known?.statusCode ?? (zod ? 400 : error.statusCode && error.statusCode < 500 ? error.statusCode : 500); if (status >= 500) request.log.error(error); reply.status(status).send({ error: { code: known?.code ?? (zod ? 'VALIDATION_ERROR' : 'INTERNAL_ERROR'), message: known?.message ?? (zod ? 'Invalid request' : 'An unexpected error occurred'), ...(zod ? { details: error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) } : {}) } }); }); }

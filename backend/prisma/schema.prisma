@@ -1,0 +1,203 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id String @id @default(uuid())
+  email String @unique
+  passwordHash String
+  displayName String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  progress TopicProgress[]
+  quizAttempts QuizAttempt[]
+  gameProgress UserGameProgress[]
+  xpTransactions XPTransaction[]
+  badges UserBadge[]
+  conversations AITutorConversation[]
+}
+model Subject {
+  id String @id
+  name String
+  description String
+  icon String?
+  position Int @unique
+  units Unit[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Unit {
+  id String @id
+  subjectId String
+  name String
+  description String
+  position Int
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topics Topic[]
+  @@unique([subjectId, position])
+  @@index([subjectId])
+}
+model Topic {
+  id String @id
+  unitId String
+  name String
+  explanation String?
+  keyPoints Json?
+  examples Json?
+  imageUrl String?
+  youtubeLinks Json?
+  webLinks Json?
+  position Int
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  progress TopicProgress[]
+  @@unique([unitId, position])
+  @@index([unitId])
+}
+model TopicProgress {
+  id String @id @default(uuid())
+  userId String
+  topicId String
+  percentage Int @default(0)
+  completed Boolean @default(false)
+  lastAccessedAt DateTime @default(now())
+  completedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  @@unique([userId, topicId])
+  @@index([userId, lastAccessedAt])
+}
+model Simulation {
+  id String @id
+  title String @unique
+  description String
+  category String
+  position Int
+  quiz Quiz?
+  progress UserGameProgress[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([category, position])
+}
+model Quiz {
+  id String @id @default(uuid())
+  simulationId String @unique
+  title String
+  simulation Simulation @relation(fields: [simulationId], references: [id], onDelete: Cascade)
+  questions QuizQuestion[]
+  attempts QuizAttempt[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model QuizQuestion {
+  id String @id @default(uuid())
+  quizId String
+  prompt String
+  options Json
+  correctOption Int
+  explanation String
+  position Int
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers QuizAnswer[]
+  @@unique([quizId, position])
+  @@index([quizId])
+}
+model QuizAttempt {
+  id String @id @default(uuid())
+  userId String
+  quizId String
+  score Int
+  totalQuestions Int
+  xpAwarded Int
+  stars Int
+  badgeName String
+  submittedAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers QuizAnswer[]
+  xpTransaction XPTransaction?
+  @@index([userId, quizId])
+}
+model QuizAnswer {
+  id String @id @default(uuid())
+  attemptId String
+  questionId String
+  selectedOption Int
+  correct Boolean
+  attempt QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  @@unique([attemptId, questionId])
+  @@index([questionId])
+}
+model UserGameProgress {
+  id String @id @default(uuid())
+  userId String
+  simulationId String
+  bestScore Int @default(-1)
+  totalStars Int @default(0)
+  completedCount Int @default(0)
+  completionRewardClaimed Boolean @default(false)
+  lastPlayedAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  simulation Simulation @relation(fields: [simulationId], references: [id], onDelete: Cascade)
+  @@unique([userId, simulationId])
+  @@index([userId])
+}
+model XPTransaction {
+  id String @id @default(uuid())
+  userId String
+  amount Int
+  reason String
+  simulationId String?
+  quizAttemptId String? @unique
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizAttempt QuizAttempt? @relation(fields: [quizAttemptId], references: [id], onDelete: SetNull)
+  @@index([userId, createdAt])
+  @@index([simulationId])
+}
+model Badge {
+  id String @id
+  name String @unique
+  description String
+  createdAt DateTime @default(now())
+  users UserBadge[]
+}
+model UserBadge {
+  id String @id @default(uuid())
+  userId String
+  badgeId String
+  simulationId String
+  earnedAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Restrict)
+  @@unique([userId, badgeId, simulationId])
+  @@index([userId])
+}
+model AITutorConversation {
+  id String @id @default(uuid())
+  userId String
+  subject String?
+  unit String?
+  topic String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages AITutorMessage[]
+  @@index([userId, updatedAt])
+}
+model AITutorMessage {
+  id String @id @default(uuid())
+  conversationId String
+  role String
+  content String
+  createdAt DateTime @default(now())
+  conversation AITutorConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  @@index([conversationId, createdAt])
+}

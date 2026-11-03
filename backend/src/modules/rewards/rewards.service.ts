@@ -1,0 +1,2 @@
+export type Reward={xp:number;stars:number;badge:string};
+export function calculateSimulationReward(score:number,totalQuestions=5):Reward { if(!Number.isInteger(score)||score<0||score>totalQuestions) throw new Error('Invalid score'); const rewards:Reward[]=[{xp:35,stars:0,badge:'Practice Again'},{xp:45,stars:1,badge:'Keep Learning'},{xp:65,stars:1,badge:'Curious Learner'},{xp:85,stars:2,badge:'Great Explorer'},{xp:105,stars:3,badge:'Brilliant Explorer'},{xp:125,stars:3,badge:'Perfect Scientist'}]; return rewards[score]!; }
