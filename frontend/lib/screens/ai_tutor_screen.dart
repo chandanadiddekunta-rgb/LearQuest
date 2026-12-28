@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 import '../services/api_client.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:markdown/markdown.dart' as md;
 
 class AiTutorScreen extends StatefulWidget {
   final String subject;
@@ -789,16 +791,58 @@ String? _conversationId;
                     ),
                   ],
                 ),
-                child: Text(
-                  message.text,
-                  style: TextStyle(
-                    color: message.isUser
-                        ? Colors.white
-                        : rock,
-                    fontSize: 14,
-                    height: 1.5,
-                  ),
-                ),
+                child: message.isUser
+    ? Text(
+        message.text,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 14,
+          height: 1.5,
+        ),
+      )
+    : MarkdownBody(
+        data: message.text,
+        selectable: true,
+        extensionSet: md.ExtensionSet.gitHubFlavored,
+        styleSheet: MarkdownStyleSheet(
+          p: const TextStyle(
+            color: rock,
+            fontSize: 14,
+            height: 1.6,
+          ),
+          h1: const TextStyle(
+            color: rock,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+          h2: const TextStyle(
+            color: rock,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+          h3: const TextStyle(
+            color: rock,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+          strong: const TextStyle(
+            color: rock,
+            fontWeight: FontWeight.bold,
+          ),
+          tableHead: const TextStyle(
+            color: rock,
+            fontWeight: FontWeight.bold,
+          ),
+          tableBody: const TextStyle(
+            color: rock,
+            fontSize: 13,
+          ),
+          code: const TextStyle(
+            color: rock,
+            backgroundColor: Color(0xFFF0EFF5),
+          ),
+        ),
+      ),
               ),
             ),
           ],

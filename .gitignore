@@ -1,0 +1,38 @@
+﻿# Environment files and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Credentials and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*service-account*.json
+*service_account*.json
+*credentials*.json
+
+# Node.js
+**/node_modules/
+**/dist/
+**/coverage/
+
+# Flutter
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/build/
+
+# Generated files
+**/generated/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
