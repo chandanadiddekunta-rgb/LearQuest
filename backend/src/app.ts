@@ -34,6 +34,14 @@ export async function buildApp() {
 
   await app.register(authPlugin);
 
+  // Browser-friendly server root endpoint.
+  app.get('/', async () => ({
+    service: 'LearnQuest API',
+    status: 'ok',
+    health: '/health',
+    api: '/api/v1',
+  }));
+
   // Public server health endpoint.
   app.get('/health', async () => ({
     status: 'ok',
