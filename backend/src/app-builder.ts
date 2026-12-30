@@ -1,4 +1,4 @@
-import Fastify from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 
 import prismaPlugin from './plugins/prisma.js';
@@ -14,13 +14,8 @@ import { quizRoutes } from './modules/quizzes/quizzes.routes.js';
 import { rewardsRoutes } from './modules/rewards/rewards.routes.js';
 import { aiTutorRoutes } from './modules/ai-tutor/ai-tutor.routes.js';
 
-export async function buildApp() {
-  const app = Fastify({
-    logger: {
-      level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
-    },
-    bodyLimit: 1024 * 1024,
-  });
+export async function buildApp(app: FastifyInstance) { 
+ 
 
   registerErrorHandler(app);
 
